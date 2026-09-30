@@ -13,6 +13,7 @@ import {
   Building2,
   Map,
   Landmark,
+  Megaphone,
   UtensilsCrossed,
 } from "lucide-react";
 import { lumaProjects } from "@/data/lumaProjects";
@@ -36,6 +37,7 @@ const ORG_TYPE_OPTIONS = [
 ];
 
 const PROJECT_ICONS = {
+  "wahed-marketing": Megaphone,
   wahed: Landmark,
   "shahed-amanullah": Map,
   "halal-bites": UtensilsCrossed,

@@ -7,11 +7,11 @@ export const studentFaqs: FaqItem[] = [
   },
   {
     q: "Which projects are open right now?",
-    a: "Three Fall Luma teams are open: Wahed, Muslim Community Map, and Halal Bites. Rank your preferences in the application so we can place you on the best-fit team.",
+    a: "The only open role is the Wahed Community and Partnerships marketing internship. The Wahed technology project, Muslim Community Map, and Halal Bites are closed.",
   },
   {
     q: "How does project ranking work?",
-    a: "In the application you'll rank the open projects in order of preference. We use that to place you on the best-fit team. If you're set on one project, put it first.",
+    a: "Only one role is open, so your application is for the Wahed Community and Partnerships internship. Closed projects stay listed on the site, but they are not part of the application.",
   },
   {
     q: "Is this paid?",

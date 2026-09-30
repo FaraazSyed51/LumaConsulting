@@ -1,4 +1,4 @@
-import { Map, Landmark, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import { Map, Landmark, Megaphone, UtensilsCrossed, type LucideIcon } from "lucide-react";
 import { createElement, type ReactNode } from "react";
 
 export type LumaPartner = {
@@ -35,9 +35,68 @@ export type LumaProject = {
   application: LumaApplicationDetails;
   /** Shown on the site but not open for applications yet */
   comingSoon?: boolean;
+  /** Listed on the site, but applications are closed */
+  closed?: boolean;
+  /** Optional full brief applicants can open */
+  briefPdf?: string;
+  briefPdfLabel?: string;
 };
 
 export const lumaProjects: LumaProject[] = [
+  {
+    id: "wahed-marketing",
+    icon: Megaphone,
+    title: "Wahed",
+    client: "Community & Partnerships Intern · Marketing",
+    partner: {
+      name: "Wahed",
+      title: "Global Islamic fintech · Halal investing",
+      logo: "/images/partners/wahed-logo.svg",
+      logoAlt: "Wahed logo",
+    },
+    summary:
+      "Join Wahed's global marketing team as a Community and Partnerships Intern. This is a remote, execution-focused internship (about 3–6 months) building relationships with campus groups, MSAs, mosques, and local communities across the US.",
+    significance:
+      "Wahed is the world's largest Islamic fintech, managing over $2 billion for more than 450,000 investors. This role helps make halal investing easier to find by growing real community relationships and digital engagement, not just posting content.",
+    howWeHelp: [
+      "Identify, contact, and build partnerships with campus leaders, MSAs, mosques, and local community groups",
+      "Lead organic community engagement across online spaces, forums, and digital communities",
+      "Plan and run online community events and webinars",
+      "Write community newsletters, outreach emails, event copy, and updates on Islamic finance and alternative investments",
+      "Research community trends, audience questions, and financial topics in student and professional networks",
+      "Own grassroots outreach projects and keep partner lists, trackers, and event schedules moving",
+    ],
+    experienceBenefits: [
+      "Work directly with Wahed's global marketing team on a live community role",
+      "Build partnerships with MSAs, mosques, and campus leaders across the US",
+      "Practice community writing, outreach, and event execution",
+      "Deepen your understanding of fintech, Islamic finance, and alternative investments",
+      "Lead projects from start to finish with real ownership",
+      "A strong fit if you already lead in an MSA, student org, or online community",
+    ],
+    tags: ["Marketing", "Community", "Partnerships", "Remote", "Internship"],
+    briefPdf: "/documents/wahed-community-partnerships-intern.pdf",
+    briefPdfLabel: "Read the full job description (PDF)",
+    application: {
+      intro:
+        "Wahed is hiring a Community and Partnerships Intern for its global marketing team. The role is remote in the US, ideally 3–6 months, for someone who is proactive, a natural leader, and cares about Islamic finance. You will build relationships with campus groups, MSAs, mosques, and local communities, own digital community engagement, and write community content. To apply, submit your resume and a short note on why you are the right fit and how you plan to bring this role to life at Wahed.",
+      highlights: [
+        "Remote US internship with Wahed's global marketing team",
+        "Own campus, MSA, mosque, and community partnerships",
+        "Write outreach, newsletters, and event copy on Islamic finance",
+        "Lead community events, webinars, and grassroots projects",
+      ],
+      experiencePreferred: [
+        "Strong written English and interpersonal communication",
+        "Familiarity with Reddit and online community platforms",
+        "Comfort reaching out to campus and community leaders",
+        "Interest in fintech, Islamic finance, and alternative investments",
+        "MSA, student club, or community leadership (helpful, not required)",
+      ],
+      startDate: "Remote · About 3–6 months",
+      contactEmail: "ohiostatemtc@gmail.com",
+    },
+  },
   {
     id: "wahed",
     icon: Landmark,
@@ -69,6 +128,7 @@ export const lumaProjects: LumaProject[] = [
       "Collaborate on a 6–8 person cross-functional MTC team with clear workstreams",
     ],
     tags: ["Fintech", "Full-stack", "iWaqf", "Research", "Islamic finance"],
+    closed: true,
     application: {
       intro:
         "Muslim Tech Collab at Ohio State will collaborate with Wahed on projects across technology, finance, and marketing. Priorities will be set with Wahed based on current needs and the skills of the student team. Workstreams include building a full-stack application for a selected Wahed service, supporting iWaqf, research for Wahed Ventures, Islamic finance research, and selected marketing or outreach. Student work is not financial, legal, tax, or religious advice; regulatory and Shari'ah decisions stay with Wahed and qualified professionals.",
@@ -117,6 +177,7 @@ export const lumaProjects: LumaProject[] = [
       "Direct exposure to stakeholders, organization leaders, and the communities your tools will serve",
     ],
     tags: ["Web platform", "Mapping", "Community", "Advocacy", "Security"],
+    closed: true,
     application: {
       intro:
         "Muslim Tech Collab at Ohio State will partner with Shahed Amanullah to rebuild community tools and advocacy infrastructure for Muslims across Ohio. The engagement centers on two connected efforts: rebuilding a private coordination space for Muslim organizations and volunteers, and building a statewide organizing map of communities, organizations, and campaigns. Expected team size is about 4–5 members working across platform, data, dashboards, and security.",
@@ -166,6 +227,7 @@ export const lumaProjects: LumaProject[] = [
       "Real impact helping people find halal food and helping restaurants stay accurate online",
     ],
     tags: ["Web platform", "APIs", "Dashboard", "Product", "Consumer"],
+    closed: true,
     application: {
       intro:
         "Muslim Tech Collab at Ohio State will collaborate with Halal Bites to strengthen its platform for consumers, restaurant owners, and community partners. Primary focus areas are the Business Dashboard, Public API, Backend API, and Halal Bites Web Platform. The project is expected to involve about 4–5 members. If capacity allows, the collaboration may also include marketing support such as graphic design, market analysis, community research, and outreach.",
@@ -190,7 +252,7 @@ export const lumaProjects: LumaProject[] = [
 
 export const lumaProjectIds = lumaProjects.map((p) => p.id);
 
-export const lumaOpenProjects = lumaProjects.filter((p) => !p.comingSoon);
+export const lumaOpenProjects = lumaProjects.filter((p) => !p.comingSoon && !p.closed);
 
 export const lumaOpenProjectIds = lumaOpenProjects.map((p) => p.id);
 

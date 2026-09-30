@@ -246,7 +246,9 @@ function ProjectRanking({
         );
       })}
       <p className="text-xs text-osu-gray-dark-40 pt-1">
-        #1 is your top choice. Drag rows or use the arrows to reorder.
+        {order.length === 1
+          ? "This is the only open role. Your application will be submitted for this position."
+          : "#1 is your top choice. Drag rows or use the arrows to reorder."}
       </p>
     </div>
   );
@@ -465,8 +467,8 @@ export default function StudentApplicationForm() {
             Student Application
           </h2>
           <p className="text-lg text-osu-gray-dark-40 max-w-2xl mx-auto">
-            One application for all open Fall Luma projects. Read each brief, fill
-            out your info, then rank your preferences at the bottom.
+            The only open role is the Wahed Community and Partnerships marketing
+            internship. Other Luma projects are closed.
           </p>
         </motion.div>
 
@@ -494,9 +496,9 @@ export default function StudentApplicationForm() {
 
               {/* Project briefs */}
               <div className="p-6 md:p-8">
-                <h3 className="text-lg font-bold text-osu-gray-dark-80 mb-1">Project briefs</h3>
+                <h3 className="text-lg font-bold text-osu-gray-dark-80 mb-1">Open role</h3>
                 <p className="text-sm text-osu-gray-dark-40 mb-5">
-                  Review each open project before you apply.
+                  Review the Wahed marketing internship before you apply. Closed projects stay on the projects page.
                 </p>
                 <div className="space-y-3">
                   {lumaOpenProjects.map((project) => {
@@ -534,6 +536,17 @@ export default function StudentApplicationForm() {
                         {isOpen && (
                           <div className="px-4 pb-4 space-y-3 text-sm text-osu-gray-dark-40 leading-relaxed">
                             <p>{project.application.intro}</p>
+                            {project.briefPdf && (
+                              <a
+                                href={project.briefPdf}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 font-semibold text-osu-scarlet hover:underline"
+                              >
+                                <FileText className="w-4 h-4" />
+                                {project.briefPdfLabel ?? "Read the full brief (PDF)"}
+                              </a>
+                            )}
                             <ul className="space-y-1">
                               {project.application.highlights.map((h) => (
                                 <li key={h} className="flex gap-2">
@@ -686,8 +699,10 @@ export default function StudentApplicationForm() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-osu-gray-dark-60 mb-2">Why are you interested? *</label>
-                  <textarea required rows={4} value={formData.interest} onChange={(e) => setFormData({ ...formData, interest: e.target.value })} className={`${inputClass} resize-none`} />
+                  <label className="block text-sm font-semibold text-osu-gray-dark-60 mb-2">
+                    Why are you the right fit, and how will you bring this role to life at Wahed? *
+                  </label>
+                  <textarea required rows={5} value={formData.interest} onChange={(e) => setFormData({ ...formData, interest: e.target.value })} className={`${inputClass} resize-none`} placeholder="Short cover note for the Community and Partnerships internship." />
                 </div>
                 <div>
                   <label className="block text-sm font-semibold text-osu-gray-dark-60 mb-2">Relevant experience, coursework & skills *</label>
@@ -700,9 +715,13 @@ export default function StudentApplicationForm() {
               </div>
 
               <div className="p-6 md:p-8 space-y-4">
-                <h3 className="text-lg font-bold text-osu-gray-dark-80">Rank your project preferences *</h3>
+                <h3 className="text-lg font-bold text-osu-gray-dark-80">
+                  {rankings.length === 1 ? "Role you're applying for" : "Rank your project preferences *"}
+                </h3>
                 <p className="text-sm text-osu-gray-dark-40">
-                  Put your top choice first. We use this to place you on the best-fit team.
+                  {rankings.length === 1
+                    ? "Every other Luma project is closed. This application is only for the open Wahed marketing internship."
+                    : "Put your top choice first. We use this to place you on the best-fit team."}
                 </p>
                 <ProjectRanking order={rankings} onChange={setRankings} />
               </div>

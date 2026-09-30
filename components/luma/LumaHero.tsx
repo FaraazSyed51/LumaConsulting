@@ -12,7 +12,7 @@ const copy = {
     badge: "Luma for Students",
     title: "Work on something real.",
     accent: "Ship it with a real partner.",
-    body: "Luma places OSU students on live project teams with real partners. Submit one application, rank your preferences across Wahed, Muslim Community Map, and Halal Bites, and we'll match you to the best fit.",
+    body: "The only open Luma role right now is Wahed's Community and Partnerships marketing internship. Other project teams are closed.",
     primary: { label: "Apply now", href: "#form" },
     secondary: { label: "See projects", href: "#projects" },
   },

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
-import { ArrowRight, Calendar, Rocket, Target, Wrench, Sparkles } from "lucide-react";
+import { ArrowRight, Calendar, FileText, Rocket, Target, Wrench, Sparkles } from "lucide-react";
 import { lumaProjects, projectIcon } from "@/data/lumaProjects";
 
 export default function ProjectShowcase() {
@@ -22,14 +22,14 @@ export default function ProjectShowcase() {
           className="text-center mb-12"
         >
           <p className="text-osu-scarlet font-semibold uppercase tracking-widest text-sm mb-3">
-            Open Projects
+            Projects
           </p>
           <h2 className="text-4xl md:text-5xl font-bold text-osu-gray-dark-80 mb-4">
-            Open project teams
+            Project teams
           </h2>
           <p className="text-lg text-osu-gray-dark-40 max-w-2xl mx-auto">
-            Three Fall Luma partnerships with real deliverables. Read each brief,
-            then rank your preferences when you apply.
+            Applications are closed except for the Wahed Community and Partnerships
+            marketing internship. Read the brief, then apply below.
           </p>
         </motion.div>
 
@@ -37,6 +37,8 @@ export default function ProjectShowcase() {
           {lumaProjects.map((project, index) => {
             const Icon = project.icon;
             const isComingSoon = project.comingSoon === true;
+            const isClosed = project.closed === true;
+            const isUnavailable = isComingSoon || isClosed;
 
             return (
               <motion.article
@@ -60,9 +62,9 @@ export default function ProjectShowcase() {
                         <h3 className="text-2xl font-bold text-osu-gray-dark-80 leading-tight">
                           {project.title}
                         </h3>
-                        {isComingSoon && (
+                        {(isComingSoon || isClosed) && (
                           <span className="inline-flex mt-2 px-2.5 py-1 text-xs font-semibold rounded-md bg-osu-gray-light-80 text-osu-gray-dark-60 uppercase tracking-wide">
-                            Coming soon
+                            {isClosed ? "Applications closed" : "Coming soon"}
                           </span>
                         )}
                       </div>
@@ -108,6 +110,17 @@ export default function ProjectShowcase() {
                   <p className="text-osu-gray-dark-60 leading-relaxed mb-5">
                     {project.summary}
                   </p>
+                  {project.briefPdf && (
+                    <a
+                      href={project.briefPdf}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 mb-5 text-sm font-semibold text-osu-scarlet hover:underline"
+                    >
+                      <FileText className="w-4 h-4" />
+                      {project.briefPdfLabel ?? "Read the full brief (PDF)"}
+                    </a>
+                  )}
 
                   {/* Why it matters + What you'll work on */}
                   <div className="grid md:grid-cols-2 gap-6 mb-6">
@@ -166,7 +179,7 @@ export default function ProjectShowcase() {
                   {/* Footer: meta + skills + CTA */}
                   <div className="pt-5 border-t border-osu-gray-light-40 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                     <div className="space-y-3">
-                      {!isComingSoon &&
+                      {!isUnavailable &&
                         (project.application.deadline || project.application.startDate) && (
                         <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-sm">
                           {project.application.deadline && (
@@ -198,9 +211,9 @@ export default function ProjectShowcase() {
                       </div>
                     </div>
 
-                    {isComingSoon ? (
+                    {isUnavailable ? (
                       <span className="flex-shrink-0 inline-flex items-center justify-center px-5 py-3 bg-osu-gray-light-80 text-osu-gray-dark-40 font-semibold rounded-xl border border-osu-gray-light-40">
-                        Coming soon
+                        {isClosed ? "Applications closed" : "Coming soon"}
                       </span>
                     ) : (
                       <Link
