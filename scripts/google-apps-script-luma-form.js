@@ -1,8 +1,9 @@
 /**
- * Luma form → Google Sheets (student + partner + MTC email list)
+ * Luma form → Google Sheets (student + partner + board + MTC email list)
  *
  * STUDENT SHEET: import scripts/sheet-templates/student-applications.csv
  * PARTNER SHEET: import scripts/sheet-templates/business-partners.csv
+ * BOARD SHEET:   import scripts/sheet-templates/board-applications.csv
  * MTC EMAILS:   import scripts/sheet-templates/mtc-emails.csv
  *
  * Resumes upload to RESUME_FOLDER_ID in Google Drive (PDF + Word).
@@ -10,6 +11,7 @@
 
 const SHEET_ID_STUDENTS = "PASTE_STUDENT_APPLICATIONS_SHEET_ID";
 const SHEET_ID_BUSINESS = "PASTE_BUSINESS_PARTNERS_SHEET_ID";
+const SHEET_ID_BOARD = "PASTE_BOARD_APPLICATIONS_SHEET_ID";
 const SHEET_ID_MTC_EMAILS = "PASTE_MTC_EMAILS_SHEET_ID";
 const SHEET_ID_IWAQF = "PASTE_YOUR_WAHED_IWAQF_SHEET_ID";
 
@@ -114,10 +116,11 @@ function appendMtcEmails(data) {
   const timestamp = data.submittedAt || new Date().toISOString();
   const source = data.source || "mtc-osu-luma";
 
-  if (data.applicantType === "student") {
+  if (data.applicantType === "student" || data.applicantType === "board") {
+    const type = data.applicantType === "board" ? "board" : "student";
     appendToSheet(
       SHEET_ID_MTC_EMAILS,
-      buildMtcEmailRow(timestamp, data.email, data.name, "student", "", source, "personal")
+      buildMtcEmailRow(timestamp, data.email, data.name, type, "", source, "personal")
     );
 
     const personal = normalizeEmail(data.email);
@@ -129,7 +132,7 @@ function appendMtcEmails(data) {
           timestamp,
           data.universityEmail,
           data.name,
-          "student",
+          type,
           "",
           source,
           "university"
@@ -166,6 +169,28 @@ function buildIwaqfRow(data) {
   ];
 }
 
+function buildBoardRow(data) {
+  return [
+    data.submittedAt || new Date().toISOString(),
+    data.name || "",
+    data.email || "",
+    data.universityEmail || "",
+    data.major || "",
+    data.year || "",
+    data.graduatingYear || "",
+    data.linkedin || "",
+    data.hoursPerWeek || "",
+    data.positionInterest || "",
+    data.whyBoard || "",
+    data.experience || "",
+    data.ideas || "",
+    data.additionalNotes || "",
+    data.resumeUrl || "",
+    data.source || "mtc-osu-board",
+    "New",
+  ];
+}
+
 function appendToSheet(spreadsheetId, row) {
   if (!spreadsheetId || spreadsheetId.indexOf("PASTE_") === 0) {
     throw new Error("Spreadsheet is not configured in Apps Script.");
@@ -191,6 +216,11 @@ function doPost(e) {
       ) {
         appendToSheet(SHEET_ID_IWAQF, buildIwaqfRow(data));
       }
+    } else if (data.applicantType === "board") {
+      if (data.resumeBase64) {
+        data.resumeUrl = saveResumeToDrive(data);
+      }
+      appendToSheet(SHEET_ID_BOARD, buildBoardRow(data));
     } else {
       appendToSheet(SHEET_ID_BUSINESS, buildBusinessRow(data));
     }
@@ -198,33 +228,57 @@ function doPost(e) {
     appendMtcEmails(data);
 
     if (NOTIFY_EMAIL) {
-      const isStudent = data.applicantType === "student";
-      const subject = isStudent
-        ? "[Luma Student] " + data.name + " — " + (data.projectRankingsFormatted || "")
-        : "[Luma Partner] " + data.name + " — " + (data.organization || "");
+      let subject;
+      let lines;
 
-      const lines = isStudent
-        ? [
-            "Rankings: " + (data.projectRankingsFormatted || ""),
-            "",
-            "Name: " + data.name,
-            "Email: " + data.email,
-            "OSU: " + data.universityEmail,
-            "Major: " + data.major,
-            "Year / Graduating: " + data.year + " / " + data.graduatingYear,
-            "Resume: " + data.resumeUrl,
-            "Hours: " + data.hoursPerWeek,
-            "Available until: " + data.availableUntil,
-            "",
-            data.interest,
-          ]
-        : [
-            "Org: " + data.organization,
-            "Type: " + (data.orgType || "—"),
-            "Contact: " + data.name + " <" + data.email + ">",
-            "",
-            data.message,
-          ];
+      if (data.applicantType === "student") {
+        subject = "[Luma Student] " + data.name + " — " + (data.projectRankingsFormatted || "");
+        lines = [
+          "Rankings: " + (data.projectRankingsFormatted || ""),
+          "",
+          "Name: " + data.name,
+          "Email: " + data.email,
+          "OSU: " + data.universityEmail,
+          "Major: " + data.major,
+          "Year / Graduating: " + data.year + " / " + data.graduatingYear,
+          "Resume: " + data.resumeUrl,
+          "Hours: " + data.hoursPerWeek,
+          "Available until: " + data.availableUntil,
+          "",
+          data.interest,
+        ];
+      } else if (data.applicantType === "board") {
+        subject = "[MTC Board] " + data.name + " — " + (data.positionInterest || "");
+        lines = [
+          "Position: " + (data.positionInterest || ""),
+          "",
+          "Name: " + data.name,
+          "Email: " + data.email,
+          "OSU: " + data.universityEmail,
+          "Major: " + data.major,
+          "Year / Graduating: " + data.year + " / " + data.graduatingYear,
+          "Hours: " + data.hoursPerWeek,
+          "Resume: " + (data.resumeUrl || "—"),
+          "",
+          "Why board:",
+          data.whyBoard || "",
+          "",
+          "Experience:",
+          data.experience || "",
+          "",
+          "Ideas:",
+          data.ideas || "—",
+        ];
+      } else {
+        subject = "[Luma Partner] " + data.name + " — " + (data.organization || "");
+        lines = [
+          "Org: " + data.organization,
+          "Type: " + (data.orgType || "—"),
+          "Contact: " + data.name + " <" + data.email + ">",
+          "",
+          data.message,
+        ];
+      }
 
       MailApp.sendEmail(NOTIFY_EMAIL, subject, lines.join("\n"), {
         replyTo: data.email || "",
@@ -273,6 +327,17 @@ function testSetup() {
     }
   } catch (e) {
     results.push("Business sheet FAILED: " + e.message);
+  }
+
+  try {
+    if (!SHEET_ID_BOARD || SHEET_ID_BOARD.indexOf("PASTE_") === 0) {
+      results.push("Board sheet SKIPPED: not configured yet");
+    } else {
+      const board = SpreadsheetApp.openById(extractSheetId(SHEET_ID_BOARD)).getSheetByName(TAB_NAME);
+      results.push("Board sheet OK: " + board.getParent().getName());
+    }
+  } catch (e) {
+    results.push("Board sheet FAILED: " + e.message);
   }
 
   try {
