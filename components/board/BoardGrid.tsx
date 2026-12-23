@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
+import { ArrowRight } from "lucide-react";
 import { boardMembers, getInitials } from "@/data/board";
 
 function BoardCard({
@@ -81,6 +83,30 @@ export default function BoardGrid() {
             />
           ))}
         </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ delay: 0.4 }}
+          className="mt-16 text-center"
+        >
+          <div className="inline-block p-8 md:p-10 rounded-2xl bg-white border border-osu-gray-light-40 shadow-sm">
+            <h3 className="text-xl md:text-2xl font-bold text-osu-gray-dark-80 mb-3">
+              Want to join the board?
+            </h3>
+            <p className="text-osu-gray-dark-40 mb-6 max-w-md mx-auto">
+              Help lead MTC at Ohio State. Apply to join the executive board and
+              shape the future of Muslim representation in tech.
+            </p>
+            <Link
+              href="/board/apply"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-osu-scarlet text-white rounded-lg font-semibold hover:bg-osu-scarlet-dark-40 transition-colors shadow-md"
+            >
+              Apply for board
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
